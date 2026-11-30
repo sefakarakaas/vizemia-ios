@@ -3,8 +3,15 @@ name: Ekran görüntüleri
 # Elle çalıştırılır: uygulamayı iPhone simülatöründe açar, bütün sekmeleri
 # gezer ve ekran görüntülerini indirilebilir dosya olarak verir
 # (işin sayfasında en altta "ekran-goruntuleri").
+# "magaza" seçilirse App Store için 6,9" (Pro Max, 1320x2868) simülatör kullanılır
+# ve durum çubuğu temizlenir (9.41, tam pil).
 on:
   workflow_dispatch:
+    inputs:
+      magaza:
+        description: "App Store görüntüleri (6,9 inç Pro Max)"
+        type: boolean
+        default: false
 
 concurrency:
   group: ekranlar
@@ -25,19 +32,32 @@ jobs:
           brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
           xcodegen generate
       - name: Simülatör seç
+        env:
+          MAGAZA: ${{ inputs.magaza }}
         run: |
           CIHAZ=$(xcrun simctl list devices available -j | python3 -c "
-          import json, sys, re
+          import json, sys, re, os
           d = json.load(sys.stdin)['devices']
+          magaza = os.environ.get('MAGAZA') == 'true'
+          def uygun(ad):
+              if not ad.startswith('iPhone'): return False
+              if magaza: return ad.endswith('Pro Max')
+              return not re.search('Max|Plus|SE|mini|Air|e\$', ad)
           def surum(k):
               return [int(x) for x in re.findall(r'\d+', k.split('iOS')[-1])]
-          aday = [(surum(k), c) for k in d if 'SimRuntime.iOS' in k for c in d[k]
-                  if c['name'].startswith('iPhone') and not re.search('Max|Plus|SE|mini|Air|e\$', c['name'])]
+          aday = [(surum(k), c) for k in d if 'SimRuntime.iOS' in k for c in d[k] if uygun(c['name'])]
           aday.sort(key=lambda x: x[0], reverse=True)
           print(aday[0][1]['udid'], aday[0][1]['name'], file=sys.stderr)
           print(aday[0][1]['udid'])
           ")
           echo "CIHAZ=$CIHAZ" >> "$GITHUB_ENV"
+      - name: Durum çubuğunu temizle
+        if: inputs.magaza
+        run: |
+          xcrun simctl boot "$CIHAZ" || true
+          xcrun simctl bootstatus "$CIHAZ" -b
+          xcrun simctl status_bar "$CIHAZ" override --time "9:41" --batteryState charged --batteryLevel 100 \
+            --cellularMode active --cellularBars 4 --wifiBars 3 --dataNetwork wifi
       - name: Gez ve görüntü al
         run: |
           set -o pipefail
