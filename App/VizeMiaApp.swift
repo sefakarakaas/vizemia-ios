@@ -67,6 +67,11 @@ struct VizeMiaApp: App {
                         break
                     }
                 }
+                // Çıkışta (ya da başka çalışan girince) öncekinin listeleri kalmasın; örnek
+                // (inceleme) verisi de gerçek girişe taşınmasın.
+                .onChange(of: ekip.calisan?.uid) { _, _ in
+                    ekipVerisi = EkipVerisi()
+                }
                 // vizemia.com bağlantısıyla açılırsa (Universal Link) ilgili ekrana git.
                 .onOpenURL { url in
                     gezinti.ac(link: url.absoluteString, sayfaYollari: icerik.sayfaYollari)

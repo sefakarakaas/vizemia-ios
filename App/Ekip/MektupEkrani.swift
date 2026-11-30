@@ -221,15 +221,13 @@ struct MektupEkrani: View {
 
     private func yukle() async {
         defer { yukleniyor = false }
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") {
+        if OrnekMod.ekip {
             basvuru = OrnekEkip.basvurular.first { $0.kimlik == basvuruId }
             cumleler = veri?.cumleler ?? []
             ayar = veri?.ayar ?? MektupVerisi.Ayar()
             b = Mektup.doldur(form: ["firstName": .metin("AYŞE"), "lastName": .metin("KAYA")], ulke: basvuru?.ulke ?? "", kayit: nil, veri: veri, bugun: Tr.bugun())
             return
         }
-        #endif
         do {
             let f = try await ekip.istemci()
             let yol = "applications/\(basvuruId)"
@@ -263,9 +261,7 @@ struct MektupEkrani: View {
 
     private func kaydet(pdf: Bool, sessiz: Bool = false) async {
         guard let c = ekip.calisan else { return }
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { if !sessiz { mesaj = (true, "Mektup kaydedildi.") }; return }
-        #endif
+        if OrnekMod.ekip { if !sessiz { mesaj = (true, "Mektup kaydedildi.") }; return }
         let y = Mektup.kaydet(basvuruId, bilgiler: b, not: not, secilenler: Array(secili), tr: tr, en: en, pdf: pdf, calisan: c)
         do {
             try await ekip.istemci().isle(y)

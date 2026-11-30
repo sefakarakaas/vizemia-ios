@@ -124,13 +124,11 @@ struct TopluEpostaEkrani: View {
         calisiyor = true
         defer { calisiyor = false }
         mesaj = nil
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") {
+        if OrnekMod.ekip {
             secim = [TopluAday(eposta: "ayse@ornek.com", ad: "Ayşe", soyad: "Kaya", ulke: "İtalya", kampanyaIzni: true, kaynak: "basvuru")]
             ozet = "1 alıcı"
             return
         }
-        #endif
         do {
             let f = try await ekip.istemci()
             var l: [TopluAday] = []
@@ -204,9 +202,7 @@ struct TopluEpostaEkrani: View {
         }
         calisiyor = true
         defer { calisiyor = false }
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { mesaj = (true, "\(k.adet) mail sıraya alındı."); secim = []; return }
-        #endif
+        if OrnekMod.ekip { mesaj = (true, "\(k.adet) mail sıraya alındı."); secim = []; return }
         do {
             let f = try await ekip.istemci()
             for g in k.gruplar { try await f.isle(g) }

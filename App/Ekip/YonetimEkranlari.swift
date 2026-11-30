@@ -59,15 +59,13 @@ struct KullanicilarEkrani: View {
     }
 
     private func yukle() async {
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") {
+        if OrnekMod.ekip {
             kullanicilar = [CalisanKaydi(kimlik: "ornek", alanlar: ["username": .metin("sefa"), "displayName": .metin("Sefa Karakaş"),
                                                                     "role": .metin("admin"), "active": .mantik(true), "notifyLeads": .mantik(true)]),
                             CalisanKaydi(kimlik: "u2", alanlar: ["username": .metin("ezgi"), "displayName": .metin("Ezgi"),
                                                                  "role": .metin("writer"), "active": .mantik(true)])]
             return
         }
-        #endif
         do {
             let l = try await ekip.istemci().sorgu(koleksiyon: "employees", sinir: 200)
             kullanicilar = l.map { CalisanKaydi(kimlik: $0.kimlik, alanlar: $0.alanlar) }.sorted { $0.kullaniciAdi < $1.kullaniciAdi }
@@ -281,14 +279,12 @@ struct IslemKayitlariEkrani: View {
     }
 
     private func yukle(devam: Bool) async {
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") {
+        if OrnekMod.ekip {
             kayitlar = [IslemSatiri(kimlik: "a1", alanlar: ["action": .metin("app.status"), "target": .metin("x"), "detail": .metin("Randevu Takipte → Evrak Bekleniyor"),
                                                            "byName": .metin("Sefa Karakaş"), "at": .zaman(Date().addingTimeInterval(-600))])]
             dahaVar = false
             return
         }
-        #endif
         yukleniyor = true
         defer { yukleniyor = false }
         do {

@@ -158,9 +158,7 @@ struct BildirimGonderEkrani: View {
                 musteri = Basvuru(kimlik: id, alanlar: a)
             }
         }
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { return }
-        #endif
+        if OrnekMod.ekip { return }
         if let f = try? await ekip.istemci(), let l = try? await f.sorgu(koleksiyon: "employees", sinir: 100) {
             calisanlar = l.map { CalisanKaydi(kimlik: $0.kimlik, alanlar: $0.alanlar) }
                 .sorted { $0.ad.compare($1.ad, locale: Tr.yerel) == .orderedAscending }
@@ -189,9 +187,7 @@ struct BildirimGonderEkrani: View {
         }
         calisiyor = true
         defer { calisiyor = false }
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { mesaj = (true, "Bildirim gönderildi."); return }
-        #endif
+        if OrnekMod.ekip { mesaj = (true, "Bildirim gönderildi."); return }
         do {
             try await ekip.istemci().isle(y)
             let hemen = await ekip.bildirimHemen()

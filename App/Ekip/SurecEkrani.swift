@@ -110,9 +110,7 @@ struct SurecEkrani: View {
     }
 
     private func yukle() async {
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { s = .varsayilan; return }
-        #endif
+        if OrnekMod.ekip { s = .varsayilan; return }
         do {
             let b = try await ekip.istemci().belge("siteMetin/surec")
             s = SurecAdimlari(belge: b)

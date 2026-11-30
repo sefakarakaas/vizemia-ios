@@ -41,9 +41,7 @@ final class EkipVerisi {
 
     /// Açık talepleri ve açık destek taleplerini okur. Yetkisi olmayan bölüm boş kalır.
     func yukle(_ ekip: EkipOturumu, zorla: Bool = false) async {
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { ornekVeri(); return }
-        #endif
+        if OrnekMod.ekip { ornekVeri(); return }
         if !zorla, let s = sonYukleme, Date().timeIntervalSince(s) < Self.tazelik { return }
         guard !yukleniyor else { return }
         yukleniyor = true
@@ -79,9 +77,7 @@ final class EkipVerisi {
     /// Takvim ekranı açılınca: randevular (son bir hafta – önümüzdeki iki ay) ve
     /// tekrar arama aralığındaki başvurular. 15 dakikada bir okunur.
     func takvimiYukle(_ ekip: EkipOturumu, zorla: Bool = false) async {
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { return }
-        #endif
+        if OrnekMod.ekip { return }
         await yukle(ekip, zorla: zorla)
         if !zorla, let s = takvimYuklemesi, Date().timeIntervalSince(s) < 3 * Self.tazelik { return }
         guard ekip.yapabilir("app.view"), let f = try? await ekip.istemci() else { return }
@@ -152,7 +148,6 @@ final class EkipVerisi {
         destek = destek.map { $0.id == d.id ? yeni : $0 }
     }
 
-    #if DEBUG
     /// Ekran testleri için örnek veri (ağa bağlanmaz).
     private func ornekVeri() {
         guard talepler.isEmpty else { return }
@@ -183,7 +178,6 @@ final class EkipVerisi {
         takvim = TakvimIsi.olustur(talepler: talepler, randevular: [randevu], tekrarlar: [], statuler: [:], bugun: b)
         sonYukleme = Date()
     }
-    #endif
 
     func talep(_ yol: String) -> Talep? { (talepler + kapananlar).first { $0.yol == yol } }
 

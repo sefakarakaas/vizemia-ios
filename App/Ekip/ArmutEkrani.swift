@@ -85,8 +85,7 @@ struct ArmutEkrani: View {
     }
 
     private func yukle() async {
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") {
+        if OrnekMod.ekip {
             isler = [ArmutIsi(kimlik: "armut_1", alanlar: [
                 "isId": .metin("12345"), "ad": .metin("Mehmet Demir"), "telefon": .metin("+905321112233"), "baslik": .metin("Schengen vizesi"),
                 "kategori": .metin("Vize danışmanlığı"), "konum": .metin("Ankara, Çankaya"), "teklifTutari": .tam(2500), "armutDurum": .metin("quoted"),
@@ -95,7 +94,6 @@ struct ArmutEkrani: View {
             ])]
             return
         }
-        #endif
         yukleniyor = true
         defer { yukleniyor = false }
         do {
@@ -115,9 +113,7 @@ struct ArmutEkrani: View {
 
     private func isle(_ y: [FirestoreIstemci.Yazim], _ id: String, _ mesaj: String) async {
         guard let _ = ekip.calisan else { return }
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { bildiri = mesaj; return }
-        #endif
+        if OrnekMod.ekip { bildiri = mesaj; return }
         do {
             try await ekip.istemci().isle(y)
             await tekKayit(id)
@@ -334,9 +330,7 @@ struct ArmutAktarSayfasi: View {
         if !r.hatalar.isEmpty { hata = r.hatalar.joined(separator: " "); return }
         calisiyor = true
         defer { calisiyor = false }
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { bitti("Talepler'e aktarıldı."); kapat(); return }
-        #endif
+        if OrnekMod.ekip { bitti("Talepler'e aktarıldı."); kapat(); return }
         do {
             try await ekip.istemci().isle(r.yazimlar)
             bitti(x.sonra ? "Talepler'e aktarıldı: \(BildirimMetni.trTarih(x.tarih, gun: false)) \(x.saat)'de aranacak." : "Talepler'e aktarıldı.")
@@ -430,9 +424,7 @@ struct ElleTalepSayfasi: View {
         guard let alanlar = r.alanlar else { hata = r.hatalar.joined(separator: " "); return }
         calisiyor = true
         defer { calisiyor = false }
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { bitti("Talep eklendi."); kapat(); return }
-        #endif
+        if OrnekMod.ekip { bitti("Talep eklendi."); kapat(); return }
         do {
             try await ekip.istemci().isle(ElleTalep.yazimlar(alanlar, calisan: c))
             bitti(x.sonra ? "Talep eklendi: \(BildirimMetni.trTarih(x.tarih, gun: false)) \(x.saat)'de aranacak." : "Talep eklendi (görüşüldü).")

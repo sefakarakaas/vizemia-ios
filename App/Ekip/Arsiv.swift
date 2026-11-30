@@ -13,9 +13,7 @@ final class ArsivVerisi {
 
     /// Son silinen 100 kayıt (panel 1000 okuyor; okuma kotası için 100 + sunucuda arama).
     func yukle(_ ekip: EkipOturumu) async {
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { ornek(); return }
-        #endif
+        if OrnekMod.ekip { ornek(); return }
         guard !yuklendi, !yukleniyor else { return }
         yukleniyor = true
         defer { yukleniyor = false }
@@ -66,7 +64,6 @@ final class ArsivVerisi {
         }
     }
 
-    #if DEBUG
     private func ornek() {
         guard kayitlar.isEmpty else { return }
         let gun = 86_400.0, simdi = Date()
@@ -84,7 +81,6 @@ final class ArsivVerisi {
         }
         kayitlar = [k("1", "KEMAL", "YILDIZ", "İspanya", "Pasaport Teslim Edildi", 3), k("2", "KEMAL", "YILDIZ", "Almanya", "Pasaport Teslim Edildi", 400)]
     }
-    #endif
 }
 
 struct ArsivEkrani: View {

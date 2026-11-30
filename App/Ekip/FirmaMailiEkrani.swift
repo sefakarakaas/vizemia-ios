@@ -101,9 +101,7 @@ struct FirmaMailiEkrani: View {
     }
 
     private func yukle() async {
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { mailler = Self.ornek(); return }
-        #endif
+        if OrnekMod.ekip { mailler = Self.ornek(); return }
         yukleniyor = true
         defer { yukleniyor = false }
         do {
@@ -119,7 +117,6 @@ struct FirmaMailiEkrani: View {
         }
     }
 
-    #if DEBUG
     static func ornek() -> [FirmaMaili] {
         [
             FirmaMaili(kimlik: String(repeating: "b", count: 64), tur: "tanitim", alanlar: [
@@ -132,7 +129,6 @@ struct FirmaMailiEkrani: View {
                 "durum": .metin("kuyrukta"), "byName": .metin("Sefa Karakaş"), "at": .zaman(Date().addingTimeInterval(-600))]),
         ]
     }
-    #endif
 }
 
 /// Mailin içeriği ve (yetki varsa) firmaya cevap.
@@ -229,9 +225,7 @@ struct FirmaMailiAyrintisi: View {
                                        genel: ekip.firmaIletisimi, calisan: c) else { hata = "Konu ve mesaj boş olamaz."; return }
         gonderiliyor = true
         defer { gonderiliyor = false }
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { gonderildi("Cevap gönderim sırasına alındı."); return }
-        #endif
+        if OrnekMod.ekip { gonderildi("Cevap gönderim sırasına alındı."); return }
         do {
             try await ekip.istemci().isle(y)
             gonderildi("Cevap gönderim sırasına alındı.")

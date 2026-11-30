@@ -76,9 +76,7 @@ struct IcerikListesiEkrani: View {
     }
 
     private func yukle() async {
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { icerikler = Self.ornek(); return }
-        #endif
+        if OrnekMod.ekip { icerikler = Self.ornek(); return }
         yukleniyor = true
         defer { yukleniyor = false }
         do {
@@ -90,7 +88,6 @@ struct IcerikListesiEkrani: View {
         }
     }
 
-    #if DEBUG
     static func ornek() -> [Icerik] {
         var a = Icerik(id: "c1")
         a.baslik = "Schengen vizesi için banka dökümü nasıl olmalı?"; a.durum = "published"; a.guncelleme = Date().addingTimeInterval(-86_400)
@@ -100,7 +97,6 @@ struct IcerikListesiEkrani: View {
         b.metin = "Ülkeye ve döneme göre değişir."
         return [b, a]
     }
-    #endif
 }
 
 /// Yeni içerik ya da düzenleme.
@@ -253,11 +249,9 @@ struct IcerikDuzenleEkrani: View {
     private func yukle() async {
         defer { yuklendi = true }
         guard let id = kimlik else { return }
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") {
+        if OrnekMod.ekip {
             i = IcerikListesiEkrani.ornek().first { $0.id == id } ?? Icerik(id: id); slugElle = true; return
         }
-        #endif
         do {
             let f = try await ekip.istemci()
             guard let a = try await f.belge("content/\(id)") else { bulunamadi = true; return }
@@ -288,9 +282,7 @@ struct IcerikDuzenleEkrani: View {
         hata = nil
         kaydediliyor = true
         defer { kaydediliyor = false }
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { bildiri = SiteYayini.mesaj(basladi: true); basari += 1; return }
-        #endif
+        if OrnekMod.ekip { bildiri = SiteYayini.mesaj(basladi: true); basari += 1; return }
         do {
             let f = try await ekip.istemci()
             // Aynı adres aynı türde başka içerikte var mı?

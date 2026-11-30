@@ -29,11 +29,9 @@ final class BasvuruListesiVerisi {
     var eskidi: Bool { sonYukleme.map { Date().timeIntervalSince($0) > EkipVerisi.tazelik } ?? true }
 
     func yukle(_ ekip: EkipOturumu, suzgec: Suzgec, sifirla: Bool = true) async {
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") {
+        if OrnekMod.ekip {
             satirlar = OrnekEkip.basvurular; bitti = true; self.suzgec = suzgec; return
         }
-        #endif
         guard ekip.yapabilir("app.view"), !yukleniyor else { return }
         if sifirla { sonDeger = nil; bitti = false; bulunanlar = nil }
         self.suzgec = suzgec
@@ -166,9 +164,7 @@ final class BasvuruDetayVerisi {
     var acikNotlar: [BasvuruNotu] { notlar.filter(\.musteriyeGorunur) }
 
     func yukle(_ ekip: EkipOturumu) async {
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { ornek(); return }
-        #endif
+        if OrnekMod.ekip { ornek(); return }
         yukleniyor = true
         defer { yukleniyor = false }
         do {
@@ -287,9 +283,7 @@ final class BasvuruDetayVerisi {
 
     /// Yazımları gönderir, sonra değişen parçaları yeniden okur. Hata metni döner (nil: tamam).
     private func isle(_ y: [FirestoreIstemci.Yazim], _ ekip: EkipOturumu, yenile parcalar: Set<Parca>) async -> String? {
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { return nil }
-        #endif
+        if OrnekMod.ekip { return nil }
         do {
             let f = try await ekip.istemci()
             try await f.isle(y)
@@ -335,9 +329,7 @@ final class BasvuruDetayVerisi {
     func giderEkle(_ g: KasaGirdisi, fis: HazirDosya?, ekip: EkipOturumu) async -> String? {
         guard let b = basvuru, let c = ekip.calisan else { return "Oturum bulunamadı." }
         let k = KasaIslemi.kaydet(g, fis: fis, basvuru: b, calisan: c)
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { return nil }
-        #endif
+        if OrnekMod.ekip { return nil }
         let h = await isle(k.yazimlar, ekip, yenile: [.giderler, .gecmis])
         if h == nil { ekip.kasaBildir(k.id) }
         return h
@@ -350,9 +342,7 @@ final class BasvuruDetayVerisi {
               let y = EpostaIslemi.tekli(b, eposta: adres, konu: konu, metin: metin, calisan: c) else {
             return (false, "Konu ve metin boş olamaz; formda geçerli bir e-posta olmalı.")
         }
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { return (true, "Mail gönderildi.") }
-        #endif
+        if OrnekMod.ekip { return (true, "Mail gönderildi.") }
         if let h = await isle(y, ekip, yenile: [.epostalar]) { return (false, h) }
         let gitti = await ekip.epostaHemen()
         if let f = try? await ekip.istemci() { await yenile([.epostalar], f, ekip) }
@@ -371,9 +361,7 @@ final class BasvuruDetayVerisi {
 
     /// WhatsApp teyidinden sonra geçmiş yeniden okunur.
     func mesajlariYenile(_ ekip: EkipOturumu) async {
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { return }
-        #endif
+        if OrnekMod.ekip { return }
         if let f = try? await ekip.istemci() { await yenile([.mesajlar], f, ekip) }
     }
 
@@ -392,9 +380,7 @@ final class BasvuruDetayVerisi {
         if !h.isEmpty { return (false, h.joined(separator: " ")) }
         guard BildirimTercihi.degisti(form, k, eposta: eposta) else { return (true, "Değişiklik yok.") }
         let epostaDegisti = BildirimTercihi.epostaDuzelt(form?["email"]?.metinDegeri ?? "") != BildirimTercihi.epostaDuzelt(eposta)
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { return (true, "Bildirim tercihi kaydedildi.") }
-        #endif
+        if OrnekMod.ekip { return (true, "Bildirim tercihi kaydedildi.") }
         if let hata = await isle(BildirimTercihi.kaydet(b, k, eposta: eposta, epostaDegisti: epostaDegisti, calisan: c), ekip, yenile: [.gecmis]) {
             return (false, hata)
         }
@@ -428,9 +414,7 @@ final class BasvuruDetayVerisi {
     /// Silinecek her şey önce okunur (panelle aynı sınırlar), sonra tek yazımda silinir.
     func sil(ekip: EkipOturumu) async -> String? {
         guard let c = ekip.calisan else { return "Oturum bulunamadı." }
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { return nil }
-        #endif
+        if OrnekMod.ekip { return nil }
         do {
             let f = try await ekip.istemci()
             guard let ham = try await f.belge(yol) else { return "Başvuru bulunamadı." }
@@ -501,9 +485,7 @@ final class BasvuruDetayVerisi {
     // MARK: - Müşteri formu
 
     func musteriFormuYukle(_ ekip: EkipOturumu) async {
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { musteriFormuOkundu = true; return }
-        #endif
+        if OrnekMod.ekip { musteriFormuOkundu = true; return }
         guard let t = takipId, let f = try? await ekip.istemci() else { return }
         let a: [String: FSDeger]? = (try? await f.belge("formlar/\(t)")) ?? nil
         musteriFormu = a.map { MusteriFormuKaydi(alanlar: $0) }
@@ -550,9 +532,7 @@ final class BasvuruDetayVerisi {
 
     func musteriCevaplariniAktar(_ l: [(key: String, etiket: String, deger: String)], ekip: EkipOturumu) async -> String? {
         guard let b = basvuru, let c = ekip.calisan else { return "Oturum bulunamadı." }
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { return nil }
-        #endif
+        if OrnekMod.ekip { return nil }
         let h = await isle(MusteriFormu.aktar(b, l, calisan: c), ekip, yenile: [.gecmis])
         if h == nil, let f = try? await ekip.istemci() {
             let v: [String: FSDeger]? = (try? await f.belge("\(yol)/private/data")) ?? nil
@@ -564,9 +544,7 @@ final class BasvuruDetayVerisi {
     /// Bu başvurunun form gönderim kuralı + yeniden planlama. Sonuç metni ya da hata.
     func formKuraliKaydet(_ kural: FormGonderimKurali, ekip: EkipOturumu) async -> (tamam: Bool, mesaj: String) {
         guard let b = basvuru, let c = ekip.calisan else { return (false, "Oturum bulunamadı.") }
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { return (true, kural.ozet) }
-        #endif
+        if OrnekMod.ekip { return (true, kural.ozet) }
         do {
             let f = try await ekip.istemci()
             let mevcut = try await f.sorgu(koleksiyon: "bildirimler", kosullar: [.esit("appId", .metin(b.kimlik))], sinir: 50)
@@ -592,14 +570,12 @@ final class BasvuruDetayVerisi {
         guard let b = basvuru, let c = ekip.calisan else { return "Oturum bulunamadı." }
         let y = BasvuruIslemi.pasaportKontrolu(b, durum: durum, bakilanlar: d.satirlar.map(\.etiket),
                                                uyusmayanlar: d.uyusmayanlar, calisan: c)
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") {
+        if OrnekMod.ekip {
             var a: [String: FSDeger] = ["status": .metin(durum.rawValue), "byName": .metin(c.gorunenAd), "at": .zaman(Date())]
             a["mismatches"] = .dizi(d.uyusmayanlar.map { FSDeger.metin($0) })
             pasaport = PasaportKontrolu(alanlar: a)
             return nil
         }
-        #endif
         return await isle(y, ekip, yenile: [.pasaport, .gecmis])
     }
 
@@ -622,9 +598,7 @@ final class BasvuruDetayVerisi {
         guard let b = basvuru, let c = ekip.calisan else { return "Oturum bulunamadı." }
         // Ekranda hemen işaretlensin; hata olursa yeniden okununca geri döner.
         basvuru?.evraklar[e.id] = geldi
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { return nil }
-        #endif
+        if OrnekMod.ekip { return nil }
         do {
             try await ekip.istemci().isle(BasvuruIslemi.evrak(b, e, geldi: geldi, calisan: c))
             return nil
@@ -723,9 +697,7 @@ final class BasvuruDetayVerisi {
         let k = RandevuKurali.kayit(r, secenekler, konumlar: ekip.konumlar)
         if let h = await isle(BasvuruIslemi.randevuBelgesi(b, r, kayit: k, dosya: dosya, calisan: c), ekip,
                               yenile: [.basvuru, .gecmis, .dosyalar]) { return (false, h) }
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { return (true, "Randevu kaydedildi.") }
-        #endif
+        if OrnekMod.ekip { return (true, "Randevu kaydedildi.") }
         // Bildirim planı: müşterinin iletişim bilgisi (hassas veri) ve statü yetkisi gerekir.
         guard ekip.yapabilir("app.status"), let i = iletisim, let guncel = basvuru else { return (true, "Randevu kaydedildi.") }
         do {
@@ -762,7 +734,6 @@ final class BasvuruDetayVerisi {
         return url
     }
 
-    #if DEBUG
     private func ornek() {
         guard basvuru == nil else { return }
         basvuru = OrnekEkip.basvurular.first { $0.kimlik == kimlik } ?? OrnekEkip.basvurular[0]
@@ -797,10 +768,8 @@ final class BasvuruDetayVerisi {
                                                  "byName": .metin("Sefa Karakaş"), "at": .zaman(simdi.addingTimeInterval(-9 * 86_400))]),
         ]
     }
-    #endif
 }
 
-#if DEBUG
 /// Ekran testleri için örnek ekip verisi (ağa bağlanmaz; ad ve numaralar uydurma).
 enum OrnekEkip {
     static let statuler: [Statu] = {
@@ -848,4 +817,3 @@ enum OrnekEkip {
         ]
     }()
 }
-#endif

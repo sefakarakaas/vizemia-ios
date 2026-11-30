@@ -39,7 +39,7 @@ final class AnlikBildirimMerkezi: NSObject {
     /// Uygulama açılışında (AppDelegate). Kimlik yoksa sessizce kapalı kalır.
     func baslat() {
         #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") || ProcessInfo.processInfo.arguments.contains("-ornek-takip") { return }
+        if OrnekMod.ekip || ProcessInfo.processInfo.arguments.contains("-ornek-takip") { return }
         #endif
         guard !hazir, FirebaseApp.app() == nil,
               let kimlik = Bundle.main.object(forInfoDictionaryKey: "VizeMiaFirebaseAppID") as? String,

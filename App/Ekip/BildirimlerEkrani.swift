@@ -188,9 +188,7 @@ struct BildirimlerEkrani: View {
     // MARK: Veri
 
     private func yukle() async {
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { kayitlar = Self.ornek(); return }
-        #endif
+        if OrnekMod.ekip { kayitlar = Self.ornek(); return }
         guard ekip.yapabilir("app.sensitive") else { hata = "Bildirimleri görmek için hassas veri yetkisi gerekir."; return }
         yukleniyor = true
         defer { yukleniyor = false }
@@ -219,9 +217,7 @@ struct BildirimlerEkrani: View {
     private func isle(_ b: BildirimGorevi, _ y: [FirestoreIstemci.Yazim], _ tamam: String) async {
         islemde = b.id
         defer { islemde = nil }
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { goster(tamam); return }
-        #endif
+        if OrnekMod.ekip { goster(tamam); return }
         do {
             let f = try await ekip.istemci()
             try await f.isle(y)
@@ -244,7 +240,6 @@ struct BildirimlerEkrani: View {
         }
     }
 
-    #if DEBUG
     static func ornek() -> [BildirimGorevi] {
         let simdi = Date()
         let bugun = Tr.bugun()
@@ -268,5 +263,4 @@ struct BildirimlerEkrani: View {
             ]),
         ]
     }
-    #endif
 }

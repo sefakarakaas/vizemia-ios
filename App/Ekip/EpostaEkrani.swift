@@ -117,9 +117,7 @@ struct EpostaEkrani: View {
     }
 
     private func yukle() async {
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { kayitlar = Self.ornek(); return }
-        #endif
+        if OrnekMod.ekip { kayitlar = Self.ornek(); return }
         yukleniyor = true
         defer { yukleniyor = false }
         do {
@@ -154,7 +152,6 @@ struct EpostaEkrani: View {
         }
     }
 
-    #if DEBUG
     static func ornek() -> [EpostaKaydi] {
         [
             EpostaKaydi(kimlik: "e1", alanlar: ["to": .metin("zeynep@example.com"), "ad": .metin("Zeynep Arslan"),
@@ -167,7 +164,6 @@ struct EpostaEkrani: View {
                                                "createdAt": .zaman(Date().addingTimeInterval(-600)), "byName": .metin("Ezgi")]),
         ]
     }
-    #endif
 }
 
 /// Gönderim satırı: konu, alıcı, tür, zaman, durum, (sıradaysa) iptal.
@@ -257,9 +253,7 @@ struct SerbestEpostaKarti: View {
         guard let c = ekip.calisan, let y = EpostaIslemi.serbest(alici: a, konu: k, metin: m, calisan: c) else { hata = "Mail sıraya alınamadı."; return }
         gonderiliyor = true
         defer { gonderiliyor = false }
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { gonderildi("Mail gönderildi."); return }
-        #endif
+        if OrnekMod.ekip { gonderildi("Mail gönderildi."); return }
         do {
             try await ekip.istemci().isle(y)
             let gitti = await ekip.epostaHemen()

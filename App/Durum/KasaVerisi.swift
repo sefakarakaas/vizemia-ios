@@ -51,9 +51,7 @@ final class KasaVerisi {
         guard ekip.yapabilir("kasa.view") else { return }
         if !zorla, let s = raporYuklemesi, Date().timeIntervalSince(s) < EkipVerisi.tazelik { return }
         aralikHesapla()
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { ornek(); return }
-        #endif
+        if OrnekMod.ekip { ornek(); return }
         raporYukleniyor = true
         defer { raporYukleniyor = false }
         do {
@@ -73,9 +71,7 @@ final class KasaVerisi {
     func rutinleriYukle(_ ekip: EkipOturumu, zorla: Bool = true) async {
         guard ekip.yapabilir("kasa.view") || ekip.yapabilir("kasa.gider") || ekip.yapabilir("kasa.rutin") else { return }
         if !zorla, let s = rutinYuklemesi, Date().timeIntervalSince(s) < EkipVerisi.tazelik { return }
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { ornek(); return }
-        #endif
+        if OrnekMod.ekip { ornek(); return }
         do {
             let f = try await ekip.istemci()
             let bas = Tr.gunEkle(Tr.bugun(), -(RutinOdeme.geriyeGun + 1))
@@ -97,9 +93,7 @@ final class KasaVerisi {
     func kaydet(_ g: KasaGirdisi, fis: HazirDosya?, kimlik: String? = nil, ekip: EkipOturumu) async -> String? {
         guard let c = ekip.calisan else { return "Oturum bulunamadı." }
         let k = kimlik.map { KasaIslemi.kaydet(g, fis: fis, kimlik: $0, calisan: c) } ?? KasaIslemi.kaydet(g, fis: fis, calisan: c)
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { return nil }
-        #endif
+        if OrnekMod.ekip { return nil }
         do {
             let f = try await ekip.istemci()
             try await f.isle(k.yazimlar)
@@ -196,7 +190,6 @@ final class KasaVerisi {
 
     static func mesaj(_ e: Error, _ varsayilan: String) -> String { HataAciklamasi.metin(e, varsayilan) }
 
-    #if DEBUG
     private func ornek() {
         let bugun = Tr.bugun()
         func h(_ id: String, _ a: [String: FSDeger]) -> KasaHareketi { KasaHareketi(kimlik: id, alanlar: a) }
@@ -224,5 +217,4 @@ final class KasaVerisi {
         rutinler = [kira, temizlik]
         odenenler = []
     }
-    #endif
 }

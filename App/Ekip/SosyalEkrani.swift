@@ -114,9 +114,7 @@ struct SosyalEkrani: View {
     private func gunBasligi(_ iso: String) -> String { BildirimMetni.trTarih(iso) }
 
     private func yukle() async {
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { postlar = Self.ornek(); return }
-        #endif
+        if OrnekMod.ekip { postlar = Self.ornek(); return }
         yukleniyor = true
         defer { yukleniyor = false }
         do {
@@ -136,9 +134,7 @@ struct SosyalEkrani: View {
     }
 
     private func paylasilanlariYukle() async {
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { return }
-        #endif
+        if OrnekMod.ekip { return }
         do {
             let l = try await ekip.istemci().sorgu(koleksiyon: "posts", sirala: ("tarih", .azalan), sinir: Self.sinir)
             for b in l { postlar[b.kimlik] = SosyalPost(kimlik: b.kimlik, alanlar: b.alanlar) }
@@ -151,16 +147,13 @@ struct SosyalEkrani: View {
     /// Bir postun görselleri tek sorguda (kart görününce).
     private func resimleriYukle(_ p: SosyalPost) async {
         guard gorseller[p.id] == nil else { return }
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { gorseller[p.id] = [:]; return }
-        #endif
+        if OrnekMod.ekip { gorseller[p.id] = [:]; return }
         guard let l = try? await ekip.istemci().sorgu(koleksiyon: "gorseller", sinir: 20, ust: "posts/\(p.id)") else { return }
         var m: [String: UIImage] = [:]
         for b in l { if let d = b.alanlar["veri"]?.baytDegeri, let r = UIImage(data: d) { m[b.kimlik] = r } }
         gorseller[p.id] = m
     }
 
-    #if DEBUG
     static func ornek() -> [String: SosyalPost] {
         let bugun = Tr.bugun()
         func kanal(_ metin: String, durum: String = "bekliyor") -> FSDeger {
@@ -178,7 +171,6 @@ struct SosyalEkrani: View {
         ])
         return [a.id: a, b.id: b]
     }
-    #endif
 }
 
 /// Bir postun seçili kanaldaki kartı.
@@ -350,9 +342,7 @@ struct SosyalKarti: View {
     }
 
     private func isle(_ y: [FirestoreIstemci.Yazim]) async -> Bool {
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { return true }
-        #endif
+        if OrnekMod.ekip { return true }
         do {
             let f = try await ekip.istemci()
             try await f.isle(y)
@@ -504,9 +494,7 @@ struct PostIstekleriSayfasi: View {
     }
 
     private func yukle() async {
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { return }
-        #endif
+        if OrnekMod.ekip { return }
         guard let l = try? await ekip.istemci().sorgu(koleksiyon: "postIstekleri", sirala: ("at", .azalan), sinir: 30) else { return }
         istekler = PostIstegi.sirala(l.map { PostIstegi(kimlik: $0.kimlik, alanlar: $0.alanlar) })
     }
@@ -517,9 +505,7 @@ struct PostIstekleriSayfasi: View {
         guard let c = ekip.calisan else { return }
         gonderiliyor = true
         defer { gonderiliyor = false }
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { metin = ""; return }
-        #endif
+        if OrnekMod.ekip { metin = ""; return }
         do {
             try await ekip.istemci().isle(SosyalIslemi.istek(metin: metin, hedefTarih: gun, calisan: c))
             metin = ""; tarihVar = false; hata = nil

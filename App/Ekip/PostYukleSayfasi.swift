@@ -112,9 +112,7 @@ struct PostYukleSayfasi: View {
         calisiyor = true
         defer { calisiyor = false }
         let tarih = Tr.isoGun(gun, takvim: Tr.takvim)
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { yuklendi("ornek"); kapat(); return }
-        #endif
+        if OrnekMod.ekip { yuklendi("ornek"); kapat(); return }
         do {
             let f = try await ekip.istemci()
             async let gunun = f.sorgu(koleksiyon: "posts", kosullar: [.esit("tarih", .metin(tarih))], sinir: 100)

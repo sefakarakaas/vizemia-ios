@@ -247,9 +247,7 @@ struct StatuDuzenleEkrani: View {
 
     /// O statüdeki ilk 100 başvurunun müşteri sayfası (panel: refreshApps(move=false)).
     private func musteriSayfalariniTazele(_ s: Statu, _ c: Calisan) async -> Int {
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { return 0 }
-        #endif
+        if OrnekMod.ekip { return 0 }
         guard let f = try? await ekip.istemci(),
               let l = try? await f.sorgu(koleksiyon: "applications", kosullar: [.esit("statusId", .metin(s.id))], sinir: 100) else { return 0 }
         var y: [FirestoreIstemci.Yazim] = []

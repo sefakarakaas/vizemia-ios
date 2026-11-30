@@ -57,16 +57,10 @@ final class EkipOturumu {
     var statuSozlugu: [String: Statu] { Dictionary(statuler.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a }) }
 
     init() {
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") {
-            calisan = Calisan(uid: "ornek", belge: ["username": .metin("sefa"), "displayName": .metin("Sefa Karakaş"),
-                                                    "role": .metin("admin"), "active": .mantik(true)], izinBelgesi: nil)
-            statuler = OrnekEkip.statuler
-            smsAyari = SmsAyari(belge: ["enabled": .mantik(true)])
-            durum = .acik
+        if OrnekMod.ekip {
+            ornekAc(ad: "Sefa Karakaş", kullanici: "sefa")
             return
         }
-        #endif
         if let o = AnahtarZinciri.oku(KimlikIstemci.Oturum.self, servis: EkipOturumu.servis, hesap: "oturum") {
             oturum = o
             calisan = AnahtarZinciri.oku(Calisan.self, servis: EkipOturumu.servis, hesap: "calisan")
@@ -78,8 +72,25 @@ final class EkipOturumu {
         }
     }
 
+    /// Örnek veriyle ekip ekranları (ekran testi ya da App Store inceleme girişi).
+    private func ornekAc(ad: String, kullanici: String) {
+        calisan = Calisan(uid: "ornek", belge: ["username": .metin(kullanici), "displayName": .metin(ad),
+                                                "role": .metin("admin"), "active": .mantik(true)], izinBelgesi: nil)
+        statuler = OrnekEkip.statuler
+        smsAyari = SmsAyari(belge: ["enabled": .mantik(true)])
+        durum = .acik
+    }
+
     /// Kullanıcı adı ve şifreyle giriş.
     func giris(kullaniciAdi: String, sifre: String) async throws {
+        // App Store incelemesi: gerçek hesaba bağlanmadan örnek veriyle açılır (OrnekMod).
+        if OrnekMod.incelemeGirisi(kullaniciAdi, sifre) {
+            OrnekMod.demo = true
+            ornekAc(ad: "Demo Danışman", kullanici: OrnekMod.incelemeKullanici)
+            kilitli = false
+            ekipGorunumu = true
+            return
+        }
         durum = .aciliyor
         do {
             let o = try await kimlik.giris(kullaniciAdi: kullaniciAdi, sifre: sifre)
@@ -121,6 +132,7 @@ final class EkipOturumu {
     }
 
     func cikis() {
+        OrnekMod.demo = false
         oturum = nil
         calisan = nil
         statuler = []
@@ -275,9 +287,7 @@ final class EkipOturumu {
 
     func rehberYukle() async {
         guard !rehberOkundu else { return }
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { rehberOkundu = true; return }
-        #endif
+        if OrnekMod.ekip { rehberOkundu = true; return }
         guard let f = try? await istemci() else { return }
         rehberBelgesi = (try? await f.belge("settings/rehber")) ?? nil
         rehberOkundu = true
@@ -308,11 +318,7 @@ final class EkipOturumu {
     func waTeyitKaydet(gonderildi: Bool) async -> String? {
         guard let t = bekleyenWa, let c = calisan else { return "Oturum bulunamadı." }
         if let y = MusteriMesaji.waTeyidi(t, gonderildi: gonderildi, calisan: c) {
-            #if DEBUG
-            let ornek = ProcessInfo.processInfo.arguments.contains("-ornek-ekip")
-            #else
-            let ornek = false
-            #endif
+            let ornek = OrnekMod.ekip
             if !ornek {
                 do { try await istemci().isle(y) } catch {
                     return HataAciklamasi.metin(error, "Kaydedilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.")
@@ -327,9 +333,7 @@ final class EkipOturumu {
 
     func waSablonlariYukle() async {
         guard waSablonlari == nil else { return }
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { waSablonlari = WaSablonu.liste(belge: nil); return }
-        #endif
+        if OrnekMod.ekip { waSablonlari = WaSablonu.liste(belge: nil); return }
         let b: [String: FSDeger]? = (try? await istemci().belge("settings/wa")) ?? nil
         waSablonlari = WaSablonu.liste(belge: b)
     }
@@ -337,9 +341,7 @@ final class EkipOturumu {
     /// Hazır WhatsApp/SMS mesajlarını kaydeder (yönetici ve lead.manage). Hata metni ya da nil.
     func waSablonlariKaydet(_ l: [WaSablonu]) async -> String? {
         guard let c = calisan else { return "Oturum bulunamadı." }
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { waSablonlari = l; return nil }
-        #endif
+        if OrnekMod.ekip { waSablonlari = l; return nil }
         do {
             let f = try await istemci()
             try await f.isle(WaSablonu.kaydet(l, calisan: c))

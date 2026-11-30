@@ -60,9 +60,7 @@ final class BasvuruFormuVerisi {
             kampanyaIzni = r.korunan["kampanyaIzni"]?.mantikDegeri == true
         }
         if let a = arsivId {
-            #if DEBUG
-            if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { degerler = ["firstName": "KEMAL", "lastName": "YILDIZ"]; hazir = true; return }
-            #endif
+            if OrnekMod.ekip { degerler = ["firstName": "KEMAL", "lastName": "YILDIZ"]; hazir = true; return }
             do {
                 let f = try await ekip.istemci()
                 if let belge = try await f.belge("musteriArsivi/\(a)") {
@@ -82,12 +80,10 @@ final class BasvuruFormuVerisi {
             }
         }
         if let kaynak = grupKaynak {
-            #if DEBUG
-            if ProcessInfo.processInfo.arguments.contains("-ornek-ekip"), let b = OrnekEkip.basvurular.first(where: { $0.kimlik == kaynak }) {
+            if OrnekMod.ekip, let b = OrnekEkip.basvurular.first(where: { $0.kimlik == kaynak }) {
                 let g = GrupTohumu(b, form: ["phone": .metin("+905000000011")], randevu: "")
                 grup = g; ulke = g.ulke; hazir = true; return
             }
-            #endif
             do {
                 let f = try await ekip.istemci()
                 guard let a = try await f.belge("applications/\(kaynak)") else { hata = "İlk kişinin başvurusu bulunamadı."; return }
@@ -104,15 +100,13 @@ final class BasvuruFormuVerisi {
             }
         }
         guard let id = kimlik else { hazir = true; return }
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") {
+        if OrnekMod.ekip {
             basvuru = OrnekEkip.basvurular.first { $0.kimlik == id }
             ulke = basvuru?.ulke ?? ""
             degerler = ["firstName": basvuru?.ad ?? "", "lastName": basvuru?.soyad ?? "", "phone": "+905000000011"]
             hazir = true
             return
         }
-        #endif
         yukleniyor = true
         defer { yukleniyor = false }
         do {
@@ -171,9 +165,7 @@ final class BasvuruFormuVerisi {
         if !r.sorunlar.isEmpty { return (nil, r.sorunlar.joined(separator: " ")) }
         let ulkeKaydi = ulkeListesi.first { $0.slug == ulke }
         let randevuIso = randevu.map { Tr.isoGun($0, takvim: Tr.takvim) } ?? ""
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { return (kimlik ?? "b0001", "Kaydedildi.") }
-        #endif
+        if OrnekMod.ekip { return (kimlik ?? "b0001", "Kaydedildi.") }
         kaydediliyor = true
         defer { kaydediliyor = false }
         do {

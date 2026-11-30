@@ -61,9 +61,7 @@ struct AyarlarEkrani: View {
     }
 
     private func yukle() async {
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { yuklendi = true; return }
-        #endif
+        if OrnekMod.ekip { yuklendi = true; return }
         do {
             let f = try await ekip.istemci()
             var b: [String: [String: FSDeger]] = [:]
@@ -82,9 +80,7 @@ struct AyarlarEkrani: View {
 /// Ortak: yazar, sonucu gösterir.
 @MainActor
 func ayarKaydet(_ ekip: EkipOturumu, _ y: [FirestoreIstemci.Yazim], yayin: Bool = false) async -> (tamam: Bool, mesaj: String) {
-    #if DEBUG
-    if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { return (true, "Kaydedildi.") }
-    #endif
+    if OrnekMod.ekip { return (true, "Kaydedildi.") }
     do {
         try await ekip.istemci().isle(y)
         if yayin { return (true, SiteYayini.mesaj(basladi: await ekip.siteyiGuncelle())) }

@@ -23,9 +23,7 @@ final class VitrinVerisi {
 
     func yukle(_ ekip: EkipOturumu, zorla: Bool = false) async {
         if !zorla, let s = sonYukleme, Date().timeIntervalSince(s) < EkipVerisi.tazelik { return }
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { ornek(); return }
-        #endif
+        if OrnekMod.ekip { ornek(); return }
         guard !yukleniyor else { return }
         yukleniyor = true
         defer { yukleniyor = false }
@@ -47,9 +45,7 @@ final class VitrinVerisi {
 
     /// Yazar; sonra listeleri yeniden okur ve site yayınını başlatır. Hata metni ya da yayın mesajı.
     func isle(_ y: [FirestoreIstemci.Yazim], ekip: EkipOturumu) async -> (tamam: Bool, mesaj: String) {
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-ornek-ekip") { return (true, SiteYayini.mesaj(basladi: true)) }
-        #endif
+        if OrnekMod.ekip { return (true, SiteYayini.mesaj(basladi: true)) }
         do {
             try await ekip.istemci().isle(y)
             let yayin = await ekip.siteyiGuncelle()
@@ -60,7 +56,6 @@ final class VitrinVerisi {
         }
     }
 
-    #if DEBUG
     private func ornek() {
         var a = VitrinSlayti(id: "s1")
         a.baslik = "Noel'i Almanya'da geçirmek ister misin?"; a.ust = "Almanya · Aralık"; a.metin = "Randevular hızla doluyor, vizeni şimdiden al."
@@ -71,7 +66,6 @@ final class VitrinVerisi {
         slaytlar = [a, b]
         eklenenler = []
     }
-    #endif
 }
 
 /// Görsel yükleme ve gösterme (havuz ve slaytlar).

@@ -28,7 +28,7 @@ vizemia.com'un iPhone uygulaması. Site deposu: `sefakarakaas/VizeMia` (panel, s
 - Toplu e-posta: `TopluEposta.swift`. Görüşme rehberi: `GorusmeRehberi.swift`.
 - uygulama.json'a ekip için eklenen alanlar: `rehber` (görüşme rehberi varsayılanı), `mektup` (hitaplar, cümle kalıpları); Firestore'daki ayar (settings/rehber, settings/mektup) üstüne yazar. Gömülü kopya (`Cekirdek/.../Kaynaklar/uygulama.json`) yeni alan eklenince elle güncellenir.
 - Düzenlemede oluşturma alanları (createdAt…) okunup geri yazılmaz: zaman hassasiyeti kaybolur, kural "değişmedi" denetiminde reddeder. Yalnız değişen alanlar (`.guncelle`, `.derin`, `.birlestir`).
-- Ekran testinde örnek veri: `-ornek-ekip` (yalnız geliştirme derlemesi; ağa dokunmaz).
+- Örnek veri (`App/Durum/OrnekMod.swift`): ekran testinde `-ornek-ekip` (yalnız geliştirme derlemesi); App Store incelemesi için yayın derlemesinde de çalışan girişi `inceleme` / `VizeMia-Demo-2026` örnek veriyle açılır. İkisi de ağa dokunmaz, hiçbir şey yazmaz; yeni ekran da `OrnekMod.ekip` iken ağa gitmez.
 
 ## Yapı
 
